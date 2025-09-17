@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Strength Analyzer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 400px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; margin-bottom: 20px; }
+    input[type="password"] {
+      width: 100%; padding: 10px; margin-bottom: 15px;
+      border-radius: 6px; border: 1px solid #ccc;
+    }
+    .strength-bar {
+      margin: 15px 0; height: 10px; width: 100%;
+      background: #ddd; border-radius: 5px; overflow: hidden;
+    }
+    .strength-fill { height: 100%; width: 0%; background: red; transition: width 0.3s; }
+    .details { font-size: 14px; color: #333; }
+    .details ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Password Strength Analyzer</h2>
+    <input id="password" type="password" placeholder="Enter your password" />
+
+    <div class="strength-bar">
+      <div class="strength-fill" id="strength-fill"></div>
+    </div>
+    <p><b>Strength:</b> <span id="strength-label">-</span></p>
+
+    <div class="details">
+      <p><b>Details:</b></p>
+      <ul id="details-list"></ul>
+    </div>
+  </div>
+
+  <script>
+    const commonPasswords = ["123456", "password", "123456789", "qwerty", "abc123", "111111", "letmein", "welcome"];
+
+    function checkStrength() {
+      const pw = document.getElementById("password").value;
+      const fill = document.getElementById("strength-fill");
+      const label = document.getElementById("strength-label");
+      const detailsList = document.getElementById("details-list");
+      detailsList.innerHTML = "";
+
+      let score = 0;
+      let details = [];
+
+      // Length
+      details.push("Length: " + pw.length);
+      if (pw.length >= 12) score += 30;
+      else if (pw.length >= 8) score += 20;
+      else if (pw.length >= 5) score += 10;
+      else details.push("⚠️ Too short (use 8+ chars)");
+
+      // Character variety
+      if (/[a-z]/.test(pw)) score += 5;
+      if (/[A-Z]/.test(pw)) { score += 10; details.push("Contains uppercase ✔️"); }
+      else details.push("⚠️ No uppercase letters");
+      if (/\d/.test(pw)) { score += 10; details.push("Contains numbers ✔️"); }
+      else details.push("⚠️ No numbers");
+      if (/[^A-Za-z0-9]/.test(pw)) { score += 15; details.push("Contains symbols ✔️"); }
+      else details.push("⚠️ No symbols");
+
+      // Common password check
+      if (commonPasswords.includes(pw.toLowerCase())) {
+        score = 5; // force weak
+        details.push("❌ Found in common password list");
+      }
+
+      // Strength classification
+      let strength = "Very Weak";
+      let color = "red";
+      if (score >= 70) { strength = "Strong"; color = "green"; }
+      else if (score >= 50) { strength = "Good"; color = "blue"; }
+      else if (score >= 30) { strength = "Fair"; color = "orange"; }
+      else { strength = "Weak"; color = "red"; }
+
+      // Update UI
+      fill.style.width = Math.min(score, 100) + "%";
+      fill.style.background = color;
+      label.textContent = strength;
+
+      details.forEach(d => {
+        const li = document.createElement("li");
+        li.textContent = d;
+        detailsList.appendChild(li);
+      });
+    }
+
+    // Run analysis live while typing
+    document.getElementById("password").addEventListener("input", checkStrength);
+  </script>
+</body>
+</html>
